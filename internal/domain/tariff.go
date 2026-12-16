@@ -14,25 +14,27 @@ const (
 
 type TariffStatus string
 
-func NewTariff() Tariff {
-	return Tariff{}
+func NewTariff() (Tariff, error) {
+	return Tariff{}, nil
 }
 
-func (t Tariff) MileageSurcharge() (int, error) {
+func (t Tariff) GetMileageSurcharge() (int, error) {
 	if t.mileageSurcharge <= defaultTripSalary {
 		return 0, errors.New("trip salary is too small")
 	}
 
 	return t.mileageSurcharge, nil
 }
-func (t Tariff) PrivilegedDriverSurchargePercent() int { return t.privilegedDriverSurchargePercent }
+func (t Tariff) GetPrivilegedDriverSurchargePercent() (int, error) {
+	return t.privilegedDriverSurchargePercent, nil
+}
 
 func (t Tariff) GetTariffStatus() (TariffStatus, error) {
 	if t.mileageSurcharge <= defaultTripSalary {
 		return "", errors.New("trip salary is too small")
 	}
 
-	if privilegedDriverSurchargePercent > 0 {
+	if t.privilegedDriverSurchargePercent > 0 {
 		return TariffStatusMax, nil
 	}
 

@@ -42,7 +42,7 @@ func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time, stat
 		startDate: startDate,
 		endDate:   endDate,
 		status:    status,
-		bars:      make([]PayrollBar, sum),
+		bars:      make([]PayrollBar, 0),
 	}
 	return payroll, nil
 }
@@ -78,14 +78,26 @@ func (p *Payroll) SetStatusPayed(status PayrollStatus) error {
 	return nil
 }
 
-/*
 func (p *Payroll) CalculateSum() (int, error) {
 	trips := make([]*Trip, 0) // select * from trips where условие_по_датам
 	sum := 0
+	tripPaymentPolicy, err := NewTripPaymentPolicy()
+	if err != nil {
+		return 0, err
+	}
 
 	for _, t := range trips {
-		salary :=
-		payrollBar := PayrollBar{t.id, }
+		tariff, err := NewTariff() // как правильно создавать? передавать поездку в конструктор?
+		if err != nil {
+			return 0, err
+		}
+		salary, err := tripPaymentPolicy.CalculateSalary(tariff)
+		if err != nil {
+			return 0, err
+		}
+		p.bars = append(p.bars, PayrollBar{t.id, salary})
+		sum += salary
 	}
+
+	return sum, nil
 }
-*/

@@ -11,14 +11,18 @@ func (p TripPaymentPolicy) CalculateSalary(tariff Tariff) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	mileageSurcharge, err := tariff.MileageSurcharge()
+	salary, err := tariff.GetMileageSurcharge()
 	if err != nil {
 		return 0, err
 	}
 	if tariffStatus == TariffStatusBasic {
-		return mileageSurcharge, nil
+		return salary, nil
 	}
 
-	privilegedSurchargePercent := tariff.PrivilegedDriverSurchargePercent()
-	return mileageSurcharge * (1 + 1/privilegedSurchargePercent), nil
+	privilegedSurchargePercent, err := tariff.GetPrivilegedDriverSurchargePercent()
+	if err != nil {
+		return 0, err
+	}
+
+	return salary + salary*privilegedSurchargePercent/100, nil
 }
