@@ -1,6 +1,6 @@
 package domain
 
-import "errors"
+import "github.com/pkg/errors"
 
 type Tariff struct {
 	mileageSurcharge                 int
@@ -20,7 +20,7 @@ func NewTariff() Tariff {
 
 func (t Tariff) GetMileageSurcharge() (int, error) {
 	if t.mileageSurcharge <= defaultTripSalary {
-		return 0, errors.New("trip salary is too small")
+		return 0, errors.Wrap(ErrInvalidParams, "domain.Tariff.GetMileageSurcharge: trip salary is too small")
 	}
 
 	return t.mileageSurcharge, nil
@@ -31,7 +31,7 @@ func (t Tariff) GetPrivilegedDriverSurchargePercent() (int, error) {
 
 func (t Tariff) GetTariffStatus() (TariffStatus, error) {
 	if t.mileageSurcharge <= defaultTripSalary {
-		return "", errors.New("trip salary is too small")
+		return "", errors.Wrap(ErrInvalidParams, "domain.Tariff.GetTariffStatus: trip salary is too small")
 	}
 
 	if t.privilegedDriverSurchargePercent > 0 {

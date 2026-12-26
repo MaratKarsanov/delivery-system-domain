@@ -1,10 +1,10 @@
 package domain
 
 import (
-	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/pkg/errors"
 )
 
 const (
@@ -25,10 +25,10 @@ type Payroll struct {
 
 func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time) (*Payroll, error) {
 	if driverId == uuid.Nil {
-		return nil, errors.New("driverId is required")
+		return nil, errors.Wrap(ErrInvalidParams, "domain.NewPayroll: driverId is required")
 	}
 	if startDate.After(endDate) {
-		return nil, errors.New("start date is after end date")
+		return nil, errors.Wrap(ErrInvalidParams, "domain.NewPayroll: start date is after end date")
 	}
 
 	payroll := &Payroll{
@@ -49,7 +49,7 @@ func (p *Payroll) Status() PayrollStatus { return p.status }
 
 func (p *Payroll) SetStartDate(startDate time.Time) error {
 	if startDate.After(p.endDate) {
-		return errors.New("start date is after end date")
+		return errors.Wrap(ErrInvalidParams, "domain.Payroll.SetStartDate: start date is after end date")
 	}
 
 	p.startDate = startDate
@@ -58,7 +58,7 @@ func (p *Payroll) SetStartDate(startDate time.Time) error {
 
 func (p *Payroll) SetEndDate(endDate time.Time) error {
 	if p.startDate.After(endDate) {
-		return errors.New("start date is after end date")
+		return errors.Wrap(ErrInvalidParams, "domain.Payroll.SetEndDate: start date is after end date")
 	}
 
 	p.endDate = endDate
@@ -67,7 +67,7 @@ func (p *Payroll) SetEndDate(endDate time.Time) error {
 
 func (p *Payroll) SetStatusPayed() error {
 	if p.Status() == PayrollStatusPayed {
-		return errors.New("payroll already payed")
+		return errors.Wrap(ErrInvalidParams, "domain.Payroll.SetStatusPayed: payroll already payed")
 	}
 
 	p.status = PayrollStatusPayed
@@ -76,12 +76,12 @@ func (p *Payroll) SetStatusPayed() error {
 
 func (p *Payroll) AddTrip(id uuid.UUID, salary int) error {
 	if salary <= defaultTripSalary {
-		return errors.New("salary is too small")
+		return errors.Wrap(ErrInvalidParams, "domain.Payroll.AddTrip: salary is too small")
 	}
 
 	for _, bar := range p.bars {
 		if bar.tripId == id {
-			return errors.New("bar with this id already exists")
+			return errors.Wrap(ErrInvalidParams, "domain.Payroll.AddTrip: bar with this id already exists")
 		}
 	}
 

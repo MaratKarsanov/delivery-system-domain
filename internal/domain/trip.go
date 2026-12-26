@@ -1,10 +1,10 @@
 package domain
 
 import (
-	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/pkg/errors"
 )
 
 const (
@@ -27,11 +27,11 @@ type Trip struct {
 
 func NewTrip(driverId uuid.UUID, distance int, startDate time.Time, endDate time.Time) (*Trip, error) {
 	if distance < 0 {
-		return nil, errors.New("distance must be greater than or equal to 0")
+		return nil, errors.Wrap(ErrInvalidParams, "domain.NewTrip: distance must be greater than or equal to 0")
 	}
 
 	if startDate.After(endDate) {
-		return nil, errors.New("start date is after end date")
+		return nil, errors.Wrap(ErrInvalidParams, "domain.NewTrip: start date is after end date")
 	}
 
 	trip := &Trip{
@@ -54,7 +54,7 @@ func (t *Trip) Status() TripStatus   { return t.status }
 
 func (t *Trip) SetDriverId(driverId uuid.UUID) error {
 	if driverId == uuid.Nil {
-		return errors.New("driverId is nil")
+		return errors.Wrap(ErrInvalidParams, "domain.Trip.SetDriverId: driverId is nil")
 	}
 
 	t.driverId = driverId
@@ -63,7 +63,7 @@ func (t *Trip) SetDriverId(driverId uuid.UUID) error {
 
 func (t *Trip) SetDistance(distance int) error {
 	if distance < 0 {
-		return errors.New("distance must be greater than or equal to 0")
+		return errors.Wrap(ErrInvalidParams, "domain.Trip.SetDistance: distance must be greater than or equal to 0")
 	}
 
 	t.distance = distance
@@ -72,7 +72,7 @@ func (t *Trip) SetDistance(distance int) error {
 
 func (t *Trip) SetStartDate(startDate time.Time) error {
 	if startDate.After(t.endDate) {
-		return errors.New("start date is after end date")
+		return errors.Wrap(ErrInvalidParams, "domain.Trip.SetStartDate: start date is after end date")
 	}
 
 	t.startDate = startDate
@@ -81,7 +81,7 @@ func (t *Trip) SetStartDate(startDate time.Time) error {
 
 func (t *Trip) SetEndDate(endDate time.Time) error {
 	if t.startDate.After(endDate) {
-		return errors.New("start date is after end date")
+		return errors.Wrap(ErrInvalidParams, "domain.Trip.SetEndDate: start date is after end date")
 	}
 
 	t.endDate = endDate
@@ -92,7 +92,7 @@ func (t *Trip) SetStatus(newStatus TripStatus) error {
 	if !((newStatus == TripStatusActive && t.status == TripStatusCreated) ||
 		(newStatus == TripStatusCompleted && t.status == TripStatusActive) ||
 		(newStatus == TripStatusPayed && t.status == TripStatusCompleted)) {
-		return errors.New("trip status is invalid")
+		return errors.Wrap(ErrInvalidParams, "domain.Trip.SetStatus: trip status is invalid")
 	}
 
 	t.status = newStatus

@@ -1,9 +1,8 @@
 package domain
 
 import (
-	"errors"
-
 	"github.com/google/uuid"
+	"github.com/pkg/errors"
 )
 
 type Driver struct {
@@ -14,7 +13,7 @@ type Driver struct {
 
 func NewDriver(name string, isPrivileged bool) (*Driver, error) {
 	if name == "" {
-		return nil, errors.New("name is required")
+		return nil, errors.Wrap(ErrInvalidParams, "domain.NewDriver: name is required")
 	}
 
 	driver := &Driver{
@@ -32,7 +31,7 @@ func (d *Driver) IsPrivileged() bool { return d.isPrivileged }
 
 func (d *Driver) SetName(name string) error {
 	if name == "" {
-		return errors.New("name is required")
+		return errors.Wrap(ErrInvalidParams, "domain.Driver.SetName: name is required")
 	}
 
 	d.name = name
@@ -41,7 +40,7 @@ func (d *Driver) SetName(name string) error {
 
 func (d *Driver) SetIsPrivileged(isPrivileged bool) error {
 	if isPrivileged == d.isPrivileged {
-		return errors.New("incoming value is equal to privileged value")
+		return errors.Wrap(ErrInvalidParams, "domain.Driver.SetIsPrivileged: incoming value is equal to privileged value")
 	}
 
 	d.isPrivileged = isPrivileged
