@@ -2,8 +2,8 @@ package domain
 
 type TripPaymentPolicy struct{}
 
-func NewTripPaymentPolicy() (TripPaymentPolicy, error) {
-	return TripPaymentPolicy{}, nil
+func NewTripPaymentPolicy() TripPaymentPolicy {
+	return TripPaymentPolicy{}
 }
 
 func (p TripPaymentPolicy) CalculateSalary(tariff Tariff) (int, error) {

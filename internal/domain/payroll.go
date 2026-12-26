@@ -14,11 +14,6 @@ const (
 
 type PayrollStatus string
 
-type PayrollBar struct {
-	tripId uuid.UUID
-	salary int
-}
-
 type Payroll struct {
 	id        uuid.UUID
 	driverId  uuid.UUID
@@ -28,7 +23,7 @@ type Payroll struct {
 	bars      []PayrollBar
 }
 
-func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time, status PayrollStatus) (*Payroll, error) {
+func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time) (*Payroll, error) {
 	if driverId == uuid.Nil {
 		return nil, errors.New("driverId is required")
 	}
@@ -41,7 +36,7 @@ func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time, stat
 		driverId:  driverId,
 		startDate: startDate,
 		endDate:   endDate,
-		status:    status,
+		status:    PayrollStatusCreated,
 		bars:      make([]PayrollBar, 0),
 	}
 	return payroll, nil
@@ -49,6 +44,7 @@ func NewPayroll(driverId uuid.UUID, startDate time.Time, endDate time.Time, stat
 
 func (p *Payroll) ID() uuid.UUID         { return p.id }
 func (p *Payroll) StartDate() time.Time  { return p.startDate }
+func (p *Payroll) EndDate() time.Time    { return p.endDate }
 func (p *Payroll) Status() PayrollStatus { return p.status }
 
 func (p *Payroll) SetStartDate(startDate time.Time) error {
@@ -69,34 +65,35 @@ func (p *Payroll) SetEndDate(endDate time.Time) error {
 	return nil
 }
 
-func (p *Payroll) SetStatusPayed(status PayrollStatus) error {
+func (p *Payroll) SetStatusPayed() error {
 	if p.Status() == PayrollStatusPayed {
 		return errors.New("payroll already payed")
 	}
 
-	p.status = status
+	p.status = PayrollStatusPayed
+	return nil
+}
+
+func (p *Payroll) AddTrip(id uuid.UUID, salary int) error {
+	if salary <= defaultTripSalary {
+		return errors.New("salary is too small")
+	}
+
+	for _, bar := range p.bars {
+		if bar.tripId == id {
+			return errors.New("bar with this id already exists")
+		}
+	}
+
+	p.bars = append(p.bars, NewPayrollBar(id, salary))
 	return nil
 }
 
 func (p *Payroll) CalculateSum() (int, error) {
-	trips := make([]*Trip, 0) // select * from trips where условие_по_датам
 	sum := 0
-	tripPaymentPolicy, err := NewTripPaymentPolicy()
-	if err != nil {
-		return 0, err
-	}
 
-	for _, t := range trips {
-		tariff, err := NewTariff() // как правильно создавать? передавать поездку в конструктор?
-		if err != nil {
-			return 0, err
-		}
-		salary, err := tripPaymentPolicy.CalculateSalary(tariff)
-		if err != nil {
-			return 0, err
-		}
-		p.bars = append(p.bars, PayrollBar{t.id, salary})
-		sum += salary
+	for _, b := range p.bars {
+		sum += b.salary
 	}
 
 	return sum, nil

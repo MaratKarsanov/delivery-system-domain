@@ -14,8 +14,8 @@ const (
 
 type TariffStatus string
 
-func NewTariff() (Tariff, error) {
-	return Tariff{}, nil
+func NewTariff() Tariff {
+	return Tariff{}
 }
 
 func (t Tariff) GetMileageSurcharge() (int, error) {
